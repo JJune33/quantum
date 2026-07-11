@@ -1,0 +1,2072 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Quantum Field Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg-1: #24105e;
+      --bg-2: #142f9c;
+      --bg-3: #0a183f;
+      --panel: rgba(22, 16, 58, 0.76);
+      --panel-2: rgba(36, 25, 90, 0.78);
+      --panel-soft: rgba(255,255,255,0.06);
+      --line: rgba(255,255,255,0.12);
+      --text: #f5f4ff;
+      --muted: #c8c2ee;
+      --cyan: #42e7ff;
+      --blue: #5f82ff;
+      --violet: #8f5cff;
+      --purple: #c046ff;
+      --pink: #ff58c8;
+      --orange: #ffb656;
+      --green: #47f3b0;
+      --red: #ff6b9e;
+      --shadow: 0 30px 100px rgba(7, 5, 25, 0.48);
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(119, 108, 255, 0.58), transparent 28rem),
+        radial-gradient(circle at 82% 12%, rgba(255, 104, 181, 0.42), transparent 24rem),
+        radial-gradient(circle at 88% 84%, rgba(45, 228, 255, 0.26), transparent 26rem),
+        linear-gradient(135deg, #30125f 0%, #1b266f 37%, #122863 60%, #0b1441 100%);
+      position: relative;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    body::before {
+      opacity: 0.28;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,0.08), transparent 24%) top right / 42vw 24vh no-repeat,
+        linear-gradient(325deg, rgba(255,255,255,0.06), transparent 28%) bottom left / 40vw 24vh no-repeat,
+        linear-gradient(rgba(255,255,255,0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.024) 1px, transparent 1px);
+      background-size: auto, auto, 34px 34px, 34px 34px;
+      mask-image: radial-gradient(circle at center, black 45%, transparent 100%);
+    }
+
+    body::after {
+      inset: -30%;
+      opacity: 0.16;
+      background: conic-gradient(from 0deg, rgba(66,231,255,0.05), rgba(192,70,255,0.14), rgba(255,88,200,0.10), rgba(66,231,255,0.05));
+      animation: ambientSpin 24s linear infinite;
+    }
+
+    @keyframes ambientSpin { to { transform: rotate(1turn); } }
+    @keyframes floaty { 50% { transform: translateY(-10px); } }
+    @keyframes pulse { 50% { transform: scale(0.84); opacity: 0.48; } }
+    @keyframes cardGlow { 50% { box-shadow: 0 24px 70px rgba(14, 10, 38, 0.35), inset 0 1px rgba(255,255,255,0.12); } }
+
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+
+    .app-shell {
+      width: min(1560px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 18px 0 34px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(42, 24, 91, 0.75), rgba(41, 24, 80, 0.56));
+      backdrop-filter: blur(24px) saturate(145%);
+      box-shadow: 0 18px 60px rgba(12, 7, 37, 0.26);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 900;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,0.95), rgba(255,255,255,0.85) 15%, transparent 16%),
+        linear-gradient(135deg, var(--purple), var(--blue), var(--cyan));
+      box-shadow: 0 0 0 5px rgba(255,255,255,0.14), 0 0 30px rgba(255,88,200,0.22);
+    }
+
+    .brand-copy strong { display: block; font-size: 1rem; }
+    .brand-copy span { display: block; margin-top: 2px; color: var(--muted); font-size: 0.76rem; }
+
+    .topbar-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .chip {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border: 1px solid rgba(255,255,255,0.11);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 0.78rem;
+      box-shadow: inset 0 1px rgba(255,255,255,0.08);
+      white-space: nowrap;
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 14px currentColor;
+    }
+
+    .chip-dot.good { background: var(--green); }
+    .chip-dot.bad { background: var(--red); }
+    .chip-dot.local { background: var(--purple); }
+    .chip-dot.busy { background: var(--cyan); animation: pulse 1.05s ease-in-out infinite; }
+
+    .screen {
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius-xl);
+      background: linear-gradient(145deg, rgba(41, 24, 84, 0.76), rgba(29, 31, 92, 0.66));
+      backdrop-filter: blur(24px) saturate(135%);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 88% 14%, rgba(255, 90, 205, 0.16), transparent 24%),
+        radial-gradient(circle at 18% 88%, rgba(66, 231, 255, 0.10), transparent 18%);
+    }
+
+    .menu-screen {
+      padding: clamp(22px, 3.5vw, 54px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: clamp(26px, 4vw, 56px);
+      align-items: center;
+      margin-bottom: 34px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: #ffe2ff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: currentColor;
+      box-shadow: 0 0 14px currentColor;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 780px;
+      font-size: clamp(2.6rem, 7vw, 6rem);
+      line-height: 0.94;
+      letter-spacing: -0.06em;
+    }
+
+    .gradient-text {
+      color: transparent;
+      background: linear-gradient(90deg, #ffffff 0%, #ffc6e4 18%, #b592ff 48%, #67ddff 82%, #ffffff 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+
+    .hero-copy p {
+      margin: 18px 0 0;
+      max-width: 700px;
+      color: var(--muted);
+      font-size: clamp(0.98rem, 1.6vw, 1.18rem);
+      line-height: 1.74;
+    }
+
+    .hero-panels {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    .hero-card {
+      min-height: 260px;
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(74, 38, 126, 0.74), rgba(41, 32, 106, 0.72));
+      box-shadow: inset 0 1px rgba(255,255,255,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card.small {
+      min-height: 120px;
+      animation: cardGlow 6s ease-in-out infinite;
+    }
+
+    .hero-chart {
+      height: 142px;
+      margin-top: 18px;
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(102,72,199,0.48), rgba(255,255,255,0.08));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-chart::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    }
+
+    .hero-chart svg,
+    .hero-card svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-card h3,
+    .hero-mini-title {
+      margin: 0;
+      font-size: 1.28rem;
+    }
+
+    .hero-mini-title { font-size: 0.92rem; }
+    .hero-card p,
+    .hero-mini-copy { margin: 6px 0 0; color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+
+    .hero-mini-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero-orb {
+      min-height: 120px;
+      display: grid;
+      place-items: center;
+      animation: floaty 6s ease-in-out infinite;
+    }
+
+    .hero-orb-core {
+      width: 120px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 38px;
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255,255,255,0.95) 0 2%, transparent 4%),
+        linear-gradient(160deg, rgba(255,255,255,0.25), rgba(255,255,255,0.06)),
+        radial-gradient(circle at 28% 28%, rgba(255,255,255,0.26), transparent 18%),
+        linear-gradient(135deg, rgba(255,88,200,0.7), rgba(122,89,255,0.7), rgba(66,231,255,0.72));
+      box-shadow: 0 18px 60px rgba(9, 8, 28, 0.42), 0 0 34px rgba(255,88,200,0.18);
+      text-align: center;
+    }
+
+    .hero-orb-core strong { display: block; font-size: 1.85rem; }
+    .hero-orb-core span { display: block; margin-top: 4px; font-size: 0.7rem; color: rgba(255,255,255,0.84); letter-spacing: 0.14em; text-transform: uppercase; }
+
+    .hero-bottom {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .hero-pill {
+      min-height: 42px;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      border-radius: 14px;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: inset 0 1px rgba(255,255,255,0.1);
+    }
+
+    .hero-pill.a { background: linear-gradient(135deg, #ff4fcf, #913aff); }
+    .hero-pill.b { background: linear-gradient(135deg, #ff9d57, #ff58c8); }
+    .hero-pill.c { background: linear-gradient(135deg, #28e6ff, #4d74ff); }
+    .hero-pill.d { background: linear-gradient(135deg, #41f09d, #18b5b2); }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-heading h2 { margin: 0; font-size: clamp(1.3rem, 2vw, 2rem); }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mode-card {
+      min-height: 272px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 20px;
+      text-align: left;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      cursor: pointer;
+      background:
+        radial-gradient(circle at 84% 16%, var(--card-glow), transparent 36%),
+        linear-gradient(160deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
+      box-shadow: inset 0 1px rgba(255,255,255,0.08);
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255,255,255,0.22);
+      box-shadow: 0 24px 60px rgba(8, 7, 30, 0.34), inset 0 1px rgba(255,255,255,0.12);
+    }
+
+    .mode-card:focus-visible,
+    .control-button:focus-visible,
+    .icon-button:focus-visible,
+    .primary-button:focus-visible,
+    select:focus-visible,
+    input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+    .mode-card.walk { --card-glow: rgba(66,231,255,0.22); }
+    .mode-card.waterfall { --card-glow: rgba(192,70,255,0.24); }
+    .mode-card.brightness { --card-glow: rgba(255,182,86,0.24); }
+    .mode-card.spectrum { --card-glow: rgba(95,130,255,0.28); }
+    .mode-card.matrix { --card-glow: rgba(71,243,176,0.20); }
+
+    .mode-visual {
+      height: 112px;
+      margin-bottom: 18px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(13, 10, 35, 0.48);
+    }
+
+    .mode-visual svg { width: 100%; height: 100%; display: block; }
+    .mode-index { color: #ffe2ff; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; }
+    .mode-card h3 { margin: 8px 0 8px; font-size: 1.18rem; }
+    .mode-card p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 0.88rem; }
+    .mode-arrow { margin-top: auto; padding-top: 16px; font-size: 0.82rem; font-weight: 800; color: #fff; }
+
+    .source-strip {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      margin-top: 18px;
+      padding: 18px 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+    }
+
+    .source-strip strong { display: block; font-size: 0.95rem; }
+    .source-strip p { margin: 6px 0 0; color: var(--muted); font-size: 0.82rem; line-height: 1.6; }
+
+    .experiment-screen { padding: 16px; }
+
+    .experiment-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .toolbar-spacer { flex: 1; }
+
+    .control-button,
+    .icon-button,
+    .primary-button {
+      border: 1px solid rgba(255,255,255,0.11);
+      border-radius: 15px;
+      background: rgba(255,255,255,0.07);
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+      box-shadow: inset 0 1px rgba(255,255,255,0.08);
+    }
+
+    .control-button,
+    .primary-button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 16px;
+      font-weight: 760;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .control-button:hover,
+    .icon-button:hover,
+    .primary-button:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.22); }
+
+    .control-button.primary,
+    .primary-button {
+      color: #200b35;
+      border-color: transparent;
+      background: linear-gradient(135deg, #ffb057, #ff6cc8, #8f5cff, #48e7ff);
+      box-shadow: 0 12px 30px rgba(255, 88, 200, 0.18);
+    }
+
+    .control-button.secondary {
+      background: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
+    }
+
+    .control-button.danger {
+      background: rgba(255,107,158,0.12);
+      color: #ffe0ea;
+    }
+
+    .experiment-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 318px;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .canvas-shell {
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(9, 10, 31, 0.92), rgba(20, 15, 50, 0.92));
+      box-shadow: inset 0 0 60px rgba(0,0,0,0.48);
+    }
+
+    canvas {
+      width: 100%;
+      aspect-ratio: 1;
+      display: block;
+      background: transparent;
+    }
+
+    .canvas-overlay {
+      position: absolute;
+      inset: 16px 16px auto 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    .mode-label,
+    .live-badge {
+      border: 1px solid rgba(255,255,255,0.11);
+      backdrop-filter: blur(14px);
+      background: rgba(20, 14, 47, 0.54);
+    }
+
+    .mode-label {
+      max-width: 68%;
+      padding: 10px 12px;
+      border-radius: 15px;
+    }
+
+    .mode-label strong { display: block; font-size: 0.85rem; }
+    .mode-label span { display: block; margin-top: 3px; color: var(--muted); font-size: 0.72rem; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .live-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-card {
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      box-shadow: inset 0 1px rgba(255,255,255,0.08);
+    }
+
+    .panel-card h3 {
+      margin: 0 0 14px;
+      color: #fff;
+      font-size: 0.75rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric {
+      min-height: 88px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(17, 13, 45, 0.44);
+      border: 1px solid rgba(255,255,255,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric::before {
+      content: "";
+      position: absolute;
+      inset: auto -12px -12px auto;
+      width: 72px;
+      height: 72px;
+      border-radius: 28px;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.16), transparent 68%);
+      opacity: 0.6;
+    }
+
+    .metric:nth-child(1) { background: linear-gradient(145deg, rgba(91, 77, 211, 0.34), rgba(31, 20, 76, 0.54)); }
+    .metric:nth-child(2) { background: linear-gradient(145deg, rgba(255, 118, 174, 0.22), rgba(35, 20, 76, 0.54)); }
+    .metric:nth-child(3) { background: linear-gradient(145deg, rgba(66, 231, 255, 0.16), rgba(31, 20, 76, 0.54)); }
+    .metric:nth-child(4) { background: linear-gradient(145deg, rgba(255, 182, 86, 0.18), rgba(35, 20, 76, 0.54)); }
+
+    .metric span { display: block; color: var(--muted); font-size: 0.69rem; }
+    .metric strong { display: block; margin-top: 8px; font-size: 1.08rem; line-height: 1.1; overflow-wrap: anywhere; }
+
+    .progress-track {
+      height: 7px;
+      margin-top: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan), var(--green));
+      box-shadow: 0 0 16px rgba(95,130,255,0.34);
+      transition: width 220ms ease;
+    }
+
+    .detail-list { display: grid; gap: 10px; }
+    .detail-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.77rem; }
+    .detail-row span:first-child { color: var(--muted); }
+    .detail-row span:last-child { text-align: right; }
+
+    .speed-control label { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 0.77rem; }
+    input[type="range"] { width: 100%; margin-top: 12px; accent-color: var(--pink); }
+
+    .status-message {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-size: 0.78rem;
+      line-height: 1.48;
+    }
+
+    .status-icon {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: white;
+      background: linear-gradient(135deg, rgba(255,88,200,0.28), rgba(95,130,255,0.28));
+    }
+
+    dialog {
+      width: min(560px, calc(100% - 28px));
+      padding: 0;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      color: var(--text);
+      background: linear-gradient(145deg, rgba(42, 22, 84, 0.96), rgba(29, 30, 92, 0.96));
+      box-shadow: 0 40px 120px rgba(0,0,0,0.68);
+      backdrop-filter: blur(24px);
+    }
+
+    dialog::backdrop { background: rgba(7, 8, 21, 0.72); backdrop-filter: blur(8px); }
+
+    .dialog-head,
+    .dialog-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+    }
+
+    .dialog-head { border-bottom: 1px solid rgba(255,255,255,0.10); }
+    .dialog-head h2 { margin: 0; font-size: 1.14rem; }
+    .dialog-body { display: grid; gap: 18px; padding: 22px 20px; }
+    .dialog-actions { border-top: 1px solid rgba(255,255,255,0.10); justify-content: flex-end; }
+
+    .form-field { display: grid; gap: 8px; }
+    .form-field label { font-size: 0.84rem; font-weight: 700; }
+    .form-field small { color: var(--muted); line-height: 1.55; }
+
+    select,
+    input[type="password"] {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 13px;
+      color: var(--text);
+      background: rgba(13, 10, 37, 0.64);
+    }
+
+    .footer-note {
+      margin: 15px 4px 0;
+      color: rgba(255,255,255,0.72);
+      text-align: center;
+      font-size: 0.72rem;
+    }
+
+    @media (max-width: 1120px) {
+      .experiment-layout { grid-template-columns: 1fr; }
+      .side-panel { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .metric-panel { grid-column: span 2; }
+    }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-panels { grid-template-columns: 1fr; }
+      .mode-grid { grid-template-columns: 1fr 1fr; }
+      .hero-bottom { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .app-shell { width: min(100% - 18px, 1560px); padding-top: 10px; }
+      .topbar { border-radius: 18px; }
+      .brand-copy span { display: none; }
+      .menu-screen { padding: 24px 16px; }
+      .mode-grid { grid-template-columns: 1fr; }
+      .source-strip { grid-template-columns: 1fr; }
+      .side-panel { grid-template-columns: 1fr; }
+      .metric-panel { grid-column: auto; }
+      .toolbar-spacer { display: none; }
+      .experiment-toolbar .control-button { flex: 1; }
+      .experiment-toolbar .icon-button { flex: 0 0 42px; }
+      .mode-label span { display: none; }
+      .topbar-status .chip:nth-child(2) { display: none; }
+      .hero-bottom { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">Q</div>
+        <div class="brand-copy">
+          <strong>Quantum Field Lab</strong>
+          <span>Visuele experimenten met quantumdata en veilige fallback</span>
+        </div>
+      </div>
+      <div class="topbar-status">
+        <span class="chip"><span id="topSourceDot" class="chip-dot busy"></span><span id="topSourceText">Bron initialiseren</span></span>
+        <span class="chip">Buffer <strong id="topBufferText">0 B</strong></span>
+      </div>
+    </header>
+
+    <section id="menuScreen" class="screen menu-screen">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">Realtime entropy visualisatie</div>
+          <h1><span class="gradient-text">Laat toeval</span><br>oplichten.</h1>
+          <p>Deze versie heeft een stabielere datalaag, duidelijke bronstatus en extra experimenten. Alles is nu gestyled in een rijkere paarse, roze en cyaan dashboardlook met zachte glow.</p>
+        </div>
+
+        <div class="hero-panels">
+          <section class="hero-card">
+            <h3>Live overview</h3>
+            <p>De app vult de buffer vroeg aan en schakelt in automatische stand veilig over op Web Crypto als quantumdata tijdelijk wegvalt.</p>
+            <div class="hero-chart" aria-hidden="true">
+              <svg viewBox="0 0 300 150" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="heroWave" x1="0" x2="1">
+                    <stop offset="0" stop-color="#42e7ff"/>
+                    <stop offset="0.55" stop-color="#8f5cff"/>
+                    <stop offset="1" stop-color="#ff62ca"/>
+                  </linearGradient>
+                </defs>
+                <path d="M16 106 C46 118 58 70 84 80 S126 122 154 88 S184 35 209 61 S250 110 284 48" fill="none" stroke="url(#heroWave)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M16 116 C46 128 58 80 84 90 S126 132 154 98 S184 45 209 71 S250 120 284 58" fill="url(#heroWave)" opacity="0.15"/>
+              </svg>
+            </div>
+            <div class="hero-bottom">
+              <div class="hero-pill a">Drift</div>
+              <div class="hero-pill b">Cascade</div>
+              <div class="hero-pill c">Spectrum</div>
+              <div class="hero-pill d">Matrix</div>
+            </div>
+          </section>
+
+          <div class="hero-mini-grid">
+            <section class="hero-card small">
+              <div class="hero-orb">
+                <div class="hero-orb-core">
+                  <div>
+                    <strong id="orbValue">0</strong>
+                    <span>entropy bytes</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="hero-card small">
+              <p class="hero-mini-title">Bronstatus</p>
+              <p class="hero-mini-copy" id="menuSourceMini">Quantumverbinding wordt voorbereid</p>
+              <svg viewBox="0 0 280 74" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="10" y="42" width="38" height="20" rx="10" fill="#ff63cb" opacity="0.75"/>
+                <rect x="58" y="28" width="38" height="34" rx="12" fill="#8f5cff" opacity="0.85"/>
+                <rect x="106" y="18" width="38" height="44" rx="14" fill="#4d74ff" opacity="0.85"/>
+                <rect x="154" y="10" width="38" height="52" rx="16" fill="#40e7ff" opacity="0.95"/>
+                <rect x="202" y="22" width="38" height="40" rx="14" fill="#47f3b0" opacity="0.88"/>
+              </svg>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <div>
+          <h2>Kies een experiment</h2>
+          <p>Nu met vijf visualisaties die allemaal dezelfde slimmere buffer en retry logica gebruiken.</p>
+        </div>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-card walk" type="button" data-mode="walk">
+          <span class="mode-visual" aria-hidden="true">
+            <svg viewBox="0 0 320 112" preserveAspectRatio="none">
+              <defs><linearGradient id="walkLine" x1="0" x2="1"><stop stop-color="#42e7ff"/><stop offset="1" stop-color="#ff62ca"/></linearGradient></defs>
+              <path d="M10 84 C42 24 70 103 104 52 S156 25 180 76 S228 104 250 48 S290 20 312 44" fill="none" stroke="url(#walkLine)" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="312" cy="44" r="6.5" fill="#fff"/>
+              <circle cx="312" cy="44" r="12" fill="none" stroke="#42e7ff" opacity="0.55"/>
+            </svg>
+          </span>
+          <span class="mode-index">Experiment 01</span>
+          <h3>Quantum Drift</h3>
+          <p>Een lichtpunt kiest telkens een nieuwe richting en tekent een levend kleurspoor.</p>
+          <span class="mode-arrow">Open experiment ›</span>
+        </button>
+
+        <button class="mode-card waterfall" type="button" data-mode="waterfall">
+          <span class="mode-visual" aria-hidden="true">
+            <svg viewBox="0 0 320 112" preserveAspectRatio="none">
+              <g fill="#d7d1ff" opacity="0.72">
+                <circle cx="160" cy="16" r="3"/><circle cx="144" cy="34" r="3"/><circle cx="176" cy="34" r="3"/>
+                <circle cx="128" cy="52" r="3"/><circle cx="160" cy="52" r="3"/><circle cx="192" cy="52" r="3"/>
+                <circle cx="112" cy="70" r="3"/><circle cx="144" cy="70" r="3"/><circle cx="176" cy="70" r="3"/><circle cx="208" cy="70" r="3"/>
+              </g>
+              <path d="M160 4 L160 16 L176 34 L160 52 L176 70 L192 94" fill="none" stroke="#c046ff" stroke-width="4"/>
+              <circle cx="192" cy="94" r="6" fill="#fff"/>
+              <g fill="#8f5cff" opacity="0.34"><rect x="98" y="90" width="24" height="16" rx="7"/><rect x="126" y="82" width="24" height="24" rx="8"/><rect x="154" y="74" width="24" height="32" rx="9"/><rect x="182" y="82" width="24" height="24" rx="8"/><rect x="210" y="92" width="24" height="14" rx="7"/></g>
+            </svg>
+          </span>
+          <span class="mode-index">Experiment 02</span>
+          <h3>Probability Cascade</h3>
+          <p>Een digitale knikkerwaterval met efficiënter bitgebruik voor een veel langere quantum batch.</p>
+          <span class="mode-arrow">Open experiment ›</span>
+        </button>
+
+        <button class="mode-card brightness" type="button" data-mode="brightness">
+          <span class="mode-visual" aria-hidden="true">
+            <svg viewBox="0 0 320 112" preserveAspectRatio="none">
+              <defs><linearGradient id="brightBg" x1="0" x2="1"><stop stop-color="#2a184f"/><stop offset="1" stop-color="#f4d5ff"/></linearGradient></defs>
+              <rect width="320" height="112" fill="url(#brightBg)"/>
+              <path d="M10 78 C42 72 60 34 86 46 S130 92 165 62 S210 18 240 52 S284 88 312 38" fill="none" stroke="#fff" stroke-width="3" opacity="0.9"/>
+            </svg>
+          </span>
+          <span class="mode-index">Experiment 03</span>
+          <h3>Luminance Field</h3>
+          <p>Een verborgen 2D walk vertaalt zijn verticale positie naar een zachte, volledige lichtverandering.</p>
+          <span class="mode-arrow">Open experiment ›</span>
+        </button>
+
+        <button class="mode-card spectrum" type="button" data-mode="spectrum">
+          <span class="mode-visual" aria-hidden="true">
+            <svg viewBox="0 0 320 112" preserveAspectRatio="none">
+              <rect x="16" y="54" width="18" height="42" rx="9" fill="#ff62ca"/>
+              <rect x="44" y="30" width="18" height="66" rx="9" fill="#d54fff"/>
+              <rect x="72" y="18" width="18" height="78" rx="9" fill="#8f5cff"/>
+              <rect x="100" y="38" width="18" height="58" rx="9" fill="#4d74ff"/>
+              <rect x="128" y="26" width="18" height="70" rx="9" fill="#42e7ff"/>
+              <rect x="156" y="48" width="18" height="48" rx="9" fill="#47f3b0"/>
+              <rect x="184" y="22" width="18" height="74" rx="9" fill="#ffb656"/>
+              <rect x="212" y="42" width="18" height="54" rx="9" fill="#ff7a84"/>
+              <rect x="240" y="14" width="18" height="82" rx="9" fill="#9d74ff"/>
+              <rect x="268" y="36" width="18" height="60" rx="9" fill="#53d9ff"/>
+            </svg>
+          </span>
+          <span class="mode-index">Experiment 04</span>
+          <h3>Spectrum Bands</h3>
+          <p>Willekeurige bytes sturen kleurrijke, ademende banden die continu van hoogte wisselen.</p>
+          <span class="mode-arrow">Open experiment ›</span>
+        </button>
+
+        <button class="mode-card matrix" type="button" data-mode="matrix">
+          <span class="mode-visual" aria-hidden="true">
+            <svg viewBox="0 0 320 112" preserveAspectRatio="none">
+              <g fill="#ffffff" opacity="0.16">
+                <rect x="20" y="20" width="22" height="22" rx="7"/><rect x="50" y="20" width="22" height="22" rx="7"/><rect x="80" y="20" width="22" height="22" rx="7"/>
+                <rect x="110" y="20" width="22" height="22" rx="7"/><rect x="140" y="20" width="22" height="22" rx="7"/><rect x="170" y="20" width="22" height="22" rx="7"/>
+                <rect x="200" y="20" width="22" height="22" rx="7"/><rect x="230" y="20" width="22" height="22" rx="7"/><rect x="260" y="20" width="22" height="22" rx="7"/>
+                <rect x="20" y="50" width="22" height="22" rx="7"/><rect x="50" y="50" width="22" height="22" rx="7" fill="#47f3b0" opacity="0.9"/><rect x="80" y="50" width="22" height="22" rx="7"/>
+                <rect x="110" y="50" width="22" height="22" rx="7"/><rect x="140" y="50" width="22" height="22" rx="7" fill="#42e7ff" opacity="0.9"/><rect x="170" y="50" width="22" height="22" rx="7"/>
+                <rect x="200" y="50" width="22" height="22" rx="7"/><rect x="230" y="50" width="22" height="22" rx="7" fill="#ff62ca" opacity="0.9"/><rect x="260" y="50" width="22" height="22" rx="7"/>
+              </g>
+            </svg>
+          </span>
+          <span class="mode-index">Experiment 05</span>
+          <h3>Pulse Matrix</h3>
+          <p>Een raster van afgeronde tegels licht op door random pulsen en laat patronen ontstaan en wegvloeien.</p>
+          <span class="mode-arrow">Open experiment ›</span>
+        </button>
+      </div>
+
+      <div class="source-strip">
+        <div>
+          <strong id="menuSourceTitle">Databron wordt voorbereid</strong>
+          <p id="menuSourceDescription">De app probeert eerst ANU quantumdata te laden en gebruikt in automatische stand een veilige lokale fallback wanneer dat nodig is.</p>
+        </div>
+        <button id="settingsButton" class="control-button secondary" type="button">Broninstellingen</button>
+      </div>
+    </section>
+
+    <section id="experimentScreen" class="screen experiment-screen" hidden>
+      <div class="experiment-toolbar">
+        <button id="playButton" class="control-button primary" type="button"><span id="playIcon">▶</span><span id="playText">Start</span></button>
+        <button id="resetButton" class="control-button secondary" type="button">↻ Herstart</button>
+        <button id="menuButton" class="control-button danger" type="button">← Menu</button>
+        <div class="toolbar-spacer"></div>
+        <button id="retryButton" class="control-button secondary" type="button">↯ Bron verversen</button>
+        <button id="experimentSettingsButton" class="icon-button" type="button" aria-label="Instellingen">⚙</button>
+      </div>
+
+      <div class="experiment-layout">
+        <div class="canvas-shell">
+          <canvas id="arena" width="900" height="900"></canvas>
+          <div class="canvas-overlay">
+            <div class="mode-label"><strong id="modeTitle">Quantum Drift</strong><span id="modeDescription">Nieuwe richtingen uit 16 bit waarden</span></div>
+            <span id="liveBadge" class="live-badge" hidden>Actief</span>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <section class="panel-card metric-panel">
+            <h3>Live metingen</h3>
+            <div class="metric-grid">
+              <div class="metric"><span id="metricOneLabel">Stappen</span><strong id="metricOneValue">0</strong></div>
+              <div class="metric"><span id="metricTwoLabel">Afstand</span><strong id="metricTwoValue">0 px</strong></div>
+              <div class="metric"><span>Beschikbare entropy</span><strong id="bufferValue">0 B</strong><div class="progress-track"><div id="bufferProgress" class="progress-fill"></div></div></div>
+              <div class="metric"><span>Huidige bron</span><strong id="sourceValue">Wachten</strong></div>
+            </div>
+          </section>
+
+          <section class="panel-card">
+            <h3>Datastroom</h3>
+            <div class="detail-list">
+              <div class="detail-row"><span>Provider</span><span id="providerValue">ANU legacy</span></div>
+              <div class="detail-row"><span>Laatste quantum batch</span><span id="lastBatchValue">Nog niet</span></div>
+              <div class="detail-row"><span>Volgende poging</span><span id="retryValue">Beschikbaar</span></div>
+              <div class="detail-row"><span>Quantum in buffer</span><span id="quantumBufferValue">0 B</span></div>
+            </div>
+          </section>
+
+          <section class="panel-card speed-control">
+            <h3>Snelheid</h3>
+            <label for="speedRange"><span>Simulatiesnelheid</span><strong id="speedValue">6 stappen/s</strong></label>
+            <input id="speedRange" type="range" min="1" max="18" step="1" value="6">
+          </section>
+
+          <section class="panel-card status-message">
+            <span class="status-icon">◎</span>
+            <span id="statusMessage">Entropybron initialiseren.</span>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <p class="footer-note">Versie 2.1.0 · extra experimenten · dashboardstijl met paarse en roze glow · stabielere quantum fallback</p>
+  </main>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" id="settingsForm">
+      <div class="dialog-head">
+        <h2>Databron instellen</h2>
+        <button id="closeSettingsButton" class="icon-button" value="cancel" type="submit" aria-label="Sluiten">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="form-field">
+          <label for="sourceModeSelect">Gedrag bij een storing</label>
+          <select id="sourceModeSelect">
+            <option value="auto">Automatisch: quantum met lokale fallback</option>
+            <option value="strict">Strikt: alleen quantumdata</option>
+            <option value="local">Lokaal: alleen Web Crypto</option>
+          </select>
+          <small>Automatisch is het meest stabiel. Strikt stopt wanneer er geen quantumdata beschikbaar is.</small>
+        </div>
+
+        <div class="form-field">
+          <label for="apiKeyInput">ANU API sleutel</label>
+          <input id="apiKeyInput" type="password" placeholder="Optioneel voor de nieuwe ANU AWS dienst">
+          <small>Laat dit leeg om het legacy endpoint te gebruiken. Vul een sleutel in als je toegang hebt tot de nieuwe ANU dienst.</small>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="control-button secondary">Annuleren</button>
+        <button id="saveSettingsButton" type="button" class="primary-button">Opslaan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    const LEGACY_API = "https://qrng.anu.edu.au/API/jsonI.php";
+    const CURRENT_API = "https://api.quantumnumbers.anu.edu.au";
+    const BATCH_LENGTH = 1024;
+    const TARGET_BYTES = 4096;
+    const LOW_WATER_BYTES = 900;
+    const CACHE_LIMIT = 2048;
+    const REQUEST_TIMEOUT = 9000;
+    const RETRY_DELAYS = [5000, 15000, 45000, 120000, 300000];
+    const STORAGE_KEY = "quantum-field-lab-settings-v21";
+    const CACHE_KEY = "quantum-field-lab-entropy-v21";
+    const MAX_SPEED = 18;
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+    const menuScreen = $("#menuScreen");
+    const experimentScreen = $("#experimentScreen");
+    const canvas = $("#arena");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const WIDTH = canvas.width;
+    const HEIGHT = canvas.height;
+
+    const ui = {
+      topSourceDot: $("#topSourceDot"),
+      topSourceText: $("#topSourceText"),
+      topBufferText: $("#topBufferText"),
+      orbValue: $("#orbValue"),
+      menuSourceTitle: $("#menuSourceTitle"),
+      menuSourceDescription: $("#menuSourceDescription"),
+      menuSourceMini: $("#menuSourceMini"),
+      playButton: $("#playButton"),
+      playIcon: $("#playIcon"),
+      playText: $("#playText"),
+      liveBadge: $("#liveBadge"),
+      modeTitle: $("#modeTitle"),
+      modeDescription: $("#modeDescription"),
+      metricOneLabel: $("#metricOneLabel"),
+      metricOneValue: $("#metricOneValue"),
+      metricTwoLabel: $("#metricTwoLabel"),
+      metricTwoValue: $("#metricTwoValue"),
+      bufferValue: $("#bufferValue"),
+      bufferProgress: $("#bufferProgress"),
+      sourceValue: $("#sourceValue"),
+      providerValue: $("#providerValue"),
+      lastBatchValue: $("#lastBatchValue"),
+      retryValue: $("#retryValue"),
+      quantumBufferValue: $("#quantumBufferValue"),
+      speedRange: $("#speedRange"),
+      speedValue: $("#speedValue"),
+      statusMessage: $("#statusMessage"),
+      settingsDialog: $("#settingsDialog"),
+      sourceModeSelect: $("#sourceModeSelect"),
+      apiKeyInput: $("#apiKeyInput")
+    };
+
+    const formatBytes = (count) => `${Math.max(0, count).toLocaleString("nl-NL")} B`;
+    const formatTime = (timestamp) => timestamp ? new Date(timestamp).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Nog niet";
+
+    class EntropyManager extends EventTarget {
+      constructor() {
+        super();
+        this.queue = [];
+        this.bitByte = 0;
+        this.bitsLeft = 0;
+        this.bitSource = "none";
+        this.busy = false;
+        this.retryTimer = null;
+        this.retryIndex = 0;
+        this.nextRetryAt = 0;
+        this.lastQuantumSuccess = 0;
+        this.lastError = null;
+        this.lastConsumedSource = "none";
+        this.consumedSinceSave = 0;
+        this.settings = this.loadSettings();
+        this.loadCache();
+      }
+
+      loadSettings() {
+        const defaults = { sourceMode: "auto", apiKey: "", speed: 6 };
+        try {
+          return { ...defaults, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+        } catch {
+          return defaults;
+        }
+      }
+
+      saveSettings(next) {
+        this.settings = { ...this.settings, ...next };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
+        this.emit();
+      }
+
+      loadCache() {
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+          if (!cached || !Array.isArray(cached.bytes)) return;
+          const age = Date.now() - Number(cached.savedAt || 0);
+          if (age > 24 * 60 * 60 * 1000) return;
+          for (const value of cached.bytes.slice(0, CACHE_LIMIT)) {
+            if (Number.isInteger(value) && value >= 0 && value <= 255) this.queue.push({ value, source: "quantum-cache" });
+          }
+        } catch {
+          localStorage.removeItem(CACHE_KEY);
+        }
+      }
+
+      persistQuantumCache() {
+        const bytes = this.queue
+          .filter((entry) => entry.source === "quantum" || entry.source === "quantum-cache")
+          .slice(0, CACHE_LIMIT)
+          .map((entry) => entry.value);
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ savedAt: Date.now(), bytes }));
+        this.consumedSinceSave = 0;
+      }
+
+      get totalBytes() { return this.queue.length + Math.ceil(this.bitsLeft / 8); }
+      get quantumBytes() { return this.queue.reduce((sum, entry) => sum + (entry.source.startsWith("quantum") ? 1 : 0), 0); }
+      get providerName() {
+        if (this.settings.sourceMode === "local") return "Web Crypto";
+        return this.settings.apiKey ? "ANU AWS" : "ANU legacy";
+      }
+
+      emit() { this.dispatchEvent(new Event("change")); }
+
+      addUint16(values, source = "quantum") {
+        const incoming = [];
+        for (const value of values) {
+          const number = Number(value);
+          if (!Number.isInteger(number) || number < 0 || number > 65535) continue;
+          incoming.push({ value: number >>> 8, source });
+          incoming.push({ value: number & 255, source });
+        }
+        if (source === "quantum") {
+          this.queue = [...incoming, ...this.queue];
+          this.persistQuantumCache();
+        } else {
+          this.queue.push(...incoming);
+        }
+        this.emit();
+      }
+
+      addLocalBytes(count = TARGET_BYTES) {
+        const required = Math.max(0, count);
+        if (!required) return;
+        const bytes = new Uint8Array(required);
+        crypto.getRandomValues(bytes);
+        for (const value of bytes) this.queue.push({ value, source: "local" });
+        this.lastConsumedSource = this.lastConsumedSource === "none" ? "local" : this.lastConsumedSource;
+        this.emit();
+      }
+
+      takeByte() {
+        if (this.queue.length === 0) {
+          this.ensureSupply(true);
+          return null;
+        }
+        const entry = this.queue.shift();
+        this.lastConsumedSource = entry.source.startsWith("quantum") ? "quantum" : "local";
+        this.consumedSinceSave++;
+        if (this.consumedSinceSave >= 64) this.persistQuantumCache();
+        if (this.queue.length < LOW_WATER_BYTES) this.ensureSupply();
+        this.emit();
+        return entry;
+      }
+
+      nextUint16() {
+        if (this.queue.length < 2) {
+          this.ensureSupply(true);
+          return null;
+        }
+        const first = this.takeByte();
+        const second = this.takeByte();
+        if (!first || !second) return null;
+        return {
+          value: (first.value << 8) | second.value,
+          source: first.source.startsWith("quantum") && second.source.startsWith("quantum") ? "quantum" : "local"
+        };
+      }
+
+      nextBit() {
+        if (this.bitsLeft === 0) {
+          const entry = this.takeByte();
+          if (!entry) return null;
+          this.bitByte = entry.value;
+          this.bitsLeft = 8;
+          this.bitSource = entry.source.startsWith("quantum") ? "quantum" : "local";
+        }
+        const bit = this.bitByte & 1;
+        this.bitByte >>>= 1;
+        this.bitsLeft--;
+        this.lastConsumedSource = this.bitSource;
+        return { value: bit, source: this.bitSource };
+      }
+
+      clearRetry() {
+        if (this.retryTimer) clearTimeout(this.retryTimer);
+        this.retryTimer = null;
+      }
+
+      scheduleRetry() {
+        if (this.settings.sourceMode === "local") return;
+        this.clearRetry();
+        const base = RETRY_DELAYS[Math.min(this.retryIndex, RETRY_DELAYS.length - 1)];
+        const jitter = Math.floor(Math.random() * 1800);
+        const delay = base + jitter;
+        this.nextRetryAt = Date.now() + delay;
+        this.retryTimer = setTimeout(() => {
+          this.retryTimer = null;
+          this.fetchQuantumBatch();
+        }, delay);
+        this.emit();
+      }
+
+      async fetchWithTimeout(url, options = {}) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal, cache: "no-store" });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async fetchQuantumBatch(force = false) {
+        if (this.busy || this.settings.sourceMode === "local") return false;
+        if (!force && this.nextRetryAt > Date.now()) return false;
+        if (document.hidden && !force) return false;
+
+        this.busy = true;
+        this.lastError = null;
+        this.clearRetry();
+        this.nextRetryAt = 0;
+        this.emit();
+
+        try {
+          const query = `?length=${BATCH_LENGTH}&type=uint16`;
+          const url = this.settings.apiKey ? `${CURRENT_API}${query}` : `${LEGACY_API}${query}`;
+          const headers = this.settings.apiKey ? { "x-api-key": this.settings.apiKey } : {};
+          const response = await this.fetchWithTimeout(url, { headers });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const payload = await response.json();
+          if (payload.success !== true || !Array.isArray(payload.data) || payload.data.length === 0) {
+            throw new Error("Ongeldig antwoord van de quantumdienst");
+          }
+          this.addUint16(payload.data, "quantum");
+          this.lastQuantumSuccess = Date.now();
+          this.retryIndex = 0;
+          this.nextRetryAt = 0;
+          this.lastError = null;
+          return true;
+        } catch (error) {
+          this.lastError = error instanceof Error ? error : new Error(String(error));
+          this.retryIndex++;
+          if (this.settings.sourceMode === "auto" && this.queue.length < LOW_WATER_BYTES) {
+            this.addLocalBytes(TARGET_BYTES - this.queue.length);
+          }
+          this.scheduleRetry();
+          return false;
+        } finally {
+          this.busy = false;
+          this.emit();
+        }
+      }
+
+      ensureSupply(force = false) {
+        if (this.settings.sourceMode === "local") {
+          if (this.queue.length < LOW_WATER_BYTES) this.addLocalBytes(TARGET_BYTES - this.queue.length);
+          return;
+        }
+        if (this.settings.sourceMode === "auto" && this.queue.length === 0) this.addLocalBytes(TARGET_BYTES);
+        if (this.queue.length < LOW_WATER_BYTES || force) this.fetchQuantumBatch(force);
+      }
+
+      async reconnect() {
+        this.retryIndex = 0;
+        this.nextRetryAt = 0;
+        this.lastError = null;
+        if (this.settings.sourceMode === "local") {
+          this.queue = this.queue.filter((entry) => entry.source === "local");
+          this.ensureSupply();
+          return true;
+        }
+        return this.fetchQuantumBatch(true);
+      }
+    }
+
+    const entropy = new EntropyManager();
+
+    const MODES = {
+      walk: {
+        title: "Quantum Drift",
+        description: "Nieuwe richtingen uit 16 bit waarden",
+        card: "Een lichtpunt kiest telkens een nieuwe richting en tekent een levend kleurspoor."
+      },
+      waterfall: {
+        title: "Probability Cascade",
+        description: "Eén bit per links of rechts keuze",
+        card: "Een digitale knikkerwaterval met efficiënter bitgebruik voor een veel langere quantum batch."
+      },
+      brightness: {
+        title: "Luminance Field",
+        description: "Verborgen positie wordt lichtsterkte",
+        card: "Een verborgen 2D walk vertaalt zijn verticale positie naar een zachte, volledige lichtverandering."
+      },
+      spectrum: {
+        title: "Spectrum Bands",
+        description: "Kleurbanden gestuurd door willekeurige bytes",
+        card: "Willekeurige bytes sturen kleurrijke, ademende banden die continu van hoogte wisselen."
+      },
+      matrix: {
+        title: "Pulse Matrix",
+        description: "Een oplichtend raster van pulsen",
+        card: "Een raster van afgeronde tegels licht op door random pulsen en laat patronen ontstaan en wegvloeien."
+      }
+    };
+
+    let currentMode = null;
+    let running = false;
+    let animationFrame = 0;
+    let previousTime = 0;
+    let stepAccumulator = 0;
+    let spawnAccumulator = 0;
+
+    const walker = { x: WIDTH / 2, y: HEIGHT / 2, trail: [], steps: 0, distance: 0, hue: 220 };
+    const brightness = { x: WIDTH / 2, y: HEIGHT * 0.75, value: 25, steps: 0, history: [25] };
+    const waterfall = { pegs: [], balls: [], bins: new Array(12).fill(0), completed: 0, decisions: 0 };
+    const spectrum = { bars: Array.from({ length: 24 }, (_, i) => ({ value: 0.2 + (i % 4) * 0.08, target: 0.2, peak: 0.2 })), cursor: 0, updates: 0, peak: 0 };
+    const matrix = { cols: 12, rows: 12, cells: [], flashes: 0, energy: 0, hueShift: 0 };
+
+    function setSourceDot(state) {
+      ui.topSourceDot.className = `chip-dot ${state}`;
+    }
+
+    function sourceLabel() {
+      if (entropy.busy) return "Quantumdata laden";
+      if (entropy.lastConsumedSource === "quantum" && entropy.quantumBytes > 0) return "ANU quantum";
+      if (entropy.lastConsumedSource === "local" || entropy.settings.sourceMode === "local") return "Lokale crypto";
+      if (entropy.quantumBytes > 0) return "Quantum buffer";
+      if (entropy.lastError) return entropy.settings.sourceMode === "strict" ? "Quantum offline" : "Lokale fallback";
+      return "Bron gereedmaken";
+    }
+
+    function updateSourceInterface() {
+      const total = entropy.totalBytes;
+      const quantum = entropy.quantumBytes;
+      const label = sourceLabel();
+      const percent = Math.min(100, total / TARGET_BYTES * 100);
+
+      ui.topSourceText.textContent = label;
+      ui.topBufferText.textContent = formatBytes(total);
+      ui.orbValue.textContent = total.toLocaleString("nl-NL");
+      ui.bufferValue.textContent = formatBytes(total);
+      ui.bufferProgress.style.width = `${percent}%`;
+      ui.sourceValue.textContent = label;
+      ui.providerValue.textContent = entropy.providerName;
+      ui.lastBatchValue.textContent = formatTime(entropy.lastQuantumSuccess);
+      ui.quantumBufferValue.textContent = formatBytes(quantum);
+
+      if (entropy.nextRetryAt > Date.now()) {
+        const seconds = Math.max(1, Math.ceil((entropy.nextRetryAt - Date.now()) / 1000));
+        ui.retryValue.textContent = `${seconds} s`;
+      } else {
+        ui.retryValue.textContent = entropy.busy ? "Bezig" : "Beschikbaar";
+      }
+
+      if (entropy.busy) {
+        setSourceDot("busy");
+        ui.menuSourceTitle.textContent = "Quantumdata wordt opgehaald";
+        ui.menuSourceDescription.textContent = `Verbinding met ${entropy.providerName}. Een timeout voorkomt vastlopers en retries bouwen geleidelijk op.`;
+        ui.menuSourceMini.textContent = "Quantumdata laden met timeout en retry.";
+        ui.statusMessage.textContent = `Nieuwe batch ophalen via ${entropy.providerName}.`;
+      } else if (entropy.lastError && entropy.settings.sourceMode === "strict" && total === 0) {
+        setSourceDot("bad");
+        ui.menuSourceTitle.textContent = "Quantumdienst tijdelijk niet bereikbaar";
+        ui.menuSourceDescription.textContent = "De strikte stand wacht op echte quantumdata en probeert automatisch opnieuw verbinding te maken.";
+        ui.menuSourceMini.textContent = "Strikte stand wacht op quantumdata.";
+        ui.statusMessage.textContent = `Geen data beschikbaar. ${entropy.lastError.message}.`;
+      } else if (label.includes("Lokale")) {
+        setSourceDot("local");
+        ui.menuSourceTitle.textContent = "Lokale crypto fallback actief";
+        ui.menuSourceDescription.textContent = "De visualisatie blijft stabiel doorlopen. Op de achtergrond wordt opnieuw quantumverbinding geprobeerd.";
+        ui.menuSourceMini.textContent = "Lokale cryptografische willekeur actief.";
+        ui.statusMessage.textContent = "Lokale cryptografische willekeur actief. Quantumverbinding wordt later opnieuw geprobeerd.";
+      } else if (quantum > 0) {
+        setSourceDot("good");
+        ui.menuSourceTitle.textContent = "Quantumdata gereed";
+        ui.menuSourceDescription.textContent = `${formatBytes(quantum)} ANU entropy staat klaar. De buffer wordt vroegtijdig aangevuld.`;
+        ui.menuSourceMini.textContent = "Quantumbuffer staat klaar en wordt bewaakt.";
+        ui.statusMessage.textContent = "Quantumdata beschikbaar en de voorraaddrempel wordt bewaakt.";
+      } else {
+        setSourceDot("busy");
+        ui.menuSourceTitle.textContent = "Databron wordt voorbereid";
+        ui.menuSourceDescription.textContent = "De app kiest automatisch de best beschikbare bron.";
+        ui.menuSourceMini.textContent = "Bron wordt voorbereid.";
+        ui.statusMessage.textContent = "Entropybron initialiseren.";
+      }
+    }
+
+    function reflect(value, max) {
+      if (value < 0) return -value;
+      if (value > max) return max - (value - max);
+      return value;
+    }
+
+    function mix(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function drawBackgroundGrid(topLeft = "#140f37", bottomRight = "#090b20") {
+      const bg = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
+      bg.addColorStop(0, topLeft);
+      bg.addColorStop(1, bottomRight);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      const glowA = ctx.createRadialGradient(WIDTH * 0.2, HEIGHT * 0.16, 0, WIDTH * 0.2, HEIGHT * 0.16, WIDTH * 0.45);
+      glowA.addColorStop(0, "rgba(255,88,200,0.22)");
+      glowA.addColorStop(1, "rgba(255,88,200,0)");
+      ctx.fillStyle = glowA;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      const glowB = ctx.createRadialGradient(WIDTH * 0.84, HEIGHT * 0.82, 0, WIDTH * 0.84, HEIGHT * 0.82, WIDTH * 0.4);
+      glowB.addColorStop(0, "rgba(66,231,255,0.14)");
+      glowB.addColorStop(1, "rgba(66,231,255,0)");
+      ctx.fillStyle = glowB;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.04)";
+      for (let x = 0; x <= WIDTH; x += 46) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT); ctx.stroke();
+      }
+      for (let y = 0; y <= HEIGHT; y += 46) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WIDTH, y); ctx.stroke();
+      }
+      const vignette = ctx.createRadialGradient(WIDTH / 2, HEIGHT / 2, WIDTH * 0.15, WIDTH / 2, HEIGHT / 2, WIDTH * 0.8);
+      vignette.addColorStop(0, "rgba(0,0,0,0)");
+      vignette.addColorStop(1, "rgba(0,0,0,0.45)");
+      ctx.fillStyle = vignette;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      ctx.restore();
+    }
+
+    function resetWalk() {
+      Object.assign(walker, { x: WIDTH / 2, y: HEIGHT / 2, trail: [], steps: 0, distance: 0, hue: 220 });
+    }
+
+    function stepWalk() {
+      const random = entropy.nextUint16();
+      if (!random) return handleNoEntropy();
+      const angle = random.value / 65536 * Math.PI * 2;
+      const length = 8 + ((random.value >>> 12) & 7) * 0.9;
+      const x1 = walker.x;
+      const y1 = walker.y;
+      walker.x = reflect(walker.x + Math.cos(angle) * length, WIDTH);
+      walker.y = reflect(walker.y + Math.sin(angle) * length, HEIGHT);
+      walker.hue = 190 + (random.value % 120);
+      walker.trail.push({ x1, y1, x2: walker.x, y2: walker.y, hue: walker.hue });
+      if (walker.trail.length > 2600) walker.trail.splice(0, 120);
+      walker.steps++;
+      walker.distance += length;
+    }
+
+    function drawWalk() {
+      drawBackgroundGrid("#170f3c", "#0b1430");
+      ctx.save();
+      ctx.lineCap = "round";
+      const start = Math.max(0, walker.trail.length - 1800);
+      for (let i = start; i < walker.trail.length; i++) {
+        const segment = walker.trail[i];
+        const age = (i - start) / Math.max(1, walker.trail.length - start);
+        ctx.strokeStyle = `hsla(${segment.hue},95%,68%,${0.08 + age * 0.72})`;
+        ctx.lineWidth = 1 + age * 1.45;
+        ctx.beginPath();
+        ctx.moveTo(segment.x1, segment.y1);
+        ctx.lineTo(segment.x2, segment.y2);
+        ctx.stroke();
+      }
+      const glow = ctx.createRadialGradient(walker.x, walker.y, 0, walker.x, walker.y, 42);
+      glow.addColorStop(0, "rgba(255,255,255,1)");
+      glow.addColorStop(0.14, "rgba(66,231,255,0.95)");
+      glow.addColorStop(0.55, "rgba(255,88,200,0.35)");
+      glow.addColorStop(1, "rgba(66,231,255,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(walker.x, walker.y, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(walker.x, walker.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function buildWaterfall() {
+      waterfall.pegs = [];
+      waterfall.balls = [];
+      waterfall.bins = new Array(12).fill(0);
+      waterfall.completed = 0;
+      waterfall.decisions = 0;
+      const rows = 11;
+      const hGap = 64;
+      const vGap = 55;
+      const startY = 130;
+      for (let row = 0; row < rows; row++) {
+        const count = row + 1;
+        const width = (count - 1) * hGap;
+        const startX = WIDTH / 2 - width / 2;
+        for (let column = 0; column < count; column++) {
+          waterfall.pegs.push({ x: startX + column * hGap, y: startY + row * vGap, row });
+        }
+      }
+    }
+
+    function spawnBall() {
+      waterfall.balls.push({ x: WIDTH / 2, y: 58, row: 0, rights: 0, trail: [], active: true });
+    }
+
+    function updateWaterfall(elapsed) {
+      spawnAccumulator += elapsed;
+      const spawnEvery = Math.max(240, 860 - Number(entropy.settings.speed || 6) * 36);
+      while (spawnAccumulator >= spawnEvery && running) {
+        spawnBall();
+        spawnAccumulator -= spawnEvery;
+      }
+
+      const rows = 11;
+      const vGap = 55;
+      const startY = 130;
+      const hGap = 64;
+      const fallSpeed = 0.19 + Number(entropy.settings.speed || 6) * 0.018;
+
+      for (const ball of waterfall.balls) {
+        ball.trail.push({ x: ball.x, y: ball.y });
+        if (ball.trail.length > 14) ball.trail.shift();
+        ball.y += elapsed * fallSpeed;
+        if (ball.row < rows) {
+          const triggerY = startY + ball.row * vGap;
+          if (ball.y >= triggerY) {
+            const bit = entropy.nextBit();
+            if (!bit) { handleNoEntropy(); break; }
+            const right = bit.value === 1;
+            ball.x += right ? hGap / 2 : -hGap / 2;
+            if (right) ball.rights++;
+            ball.row++;
+            waterfall.decisions++;
+          }
+        }
+        const binsTop = startY + rows * vGap + 35;
+        if (ball.y >= binsTop) {
+          waterfall.bins[Math.max(0, Math.min(11, ball.rights))]++;
+          waterfall.completed++;
+          ball.active = false;
+        }
+      }
+      waterfall.balls = waterfall.balls.filter((ball) => ball.active);
+    }
+
+    function drawWaterfall() {
+      drawBackgroundGrid("#170e3c", "#18092a");
+      ctx.save();
+      const rows = 11;
+      const startY = 130;
+      const binsTop = startY + rows * 55 + 35;
+      const binWidth = WIDTH / 12;
+      const maxBin = Math.max(1, ...waterfall.bins);
+      const maxBar = HEIGHT - binsTop - 40;
+
+      for (let i = 0; i < 12; i++) {
+        const x = i * binWidth;
+        const height = waterfall.bins[i] / maxBin * maxBar;
+        const grad = ctx.createLinearGradient(0, HEIGHT - 30 - height, 0, HEIGHT - 30);
+        grad.addColorStop(0, "rgba(71,243,176,0.95)");
+        grad.addColorStop(0.55, "rgba(66,231,255,0.92)");
+        grad.addColorStop(1, "rgba(192,70,255,0.95)");
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.fillRect(x + 4, binsTop, binWidth - 8, HEIGHT - binsTop - 30);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x + 4, HEIGHT - 30 - height, binWidth - 8, height);
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      for (const peg of waterfall.pegs) {
+        ctx.beginPath();
+        ctx.arc(peg.x, peg.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const ball of waterfall.balls) {
+        ctx.beginPath();
+        for (let i = 0; i < ball.trail.length; i++) {
+          const p = ball.trail[i];
+          const alpha = i / Math.max(1, ball.trail.length - 1) * 0.35;
+          ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        const glow = ctx.createRadialGradient(ball.x, ball.y, 0, ball.x, ball.y, 24);
+        glow.addColorStop(0, "rgba(255,255,255,1)");
+        glow.addColorStop(0.22, "rgba(255,182,86,0.96)");
+        glow.addColorStop(0.55, "rgba(255,88,200,0.45)");
+        glow.addColorStop(1, "rgba(255,182,86,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(ball.x, ball.y, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(ball.x, ball.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function resetBrightness() {
+      Object.assign(brightness, { x: WIDTH / 2, y: HEIGHT * 0.75, value: 25, steps: 0, history: [25] });
+    }
+
+    function stepBrightness() {
+      const random = entropy.nextUint16();
+      if (!random) return handleNoEntropy();
+      const angle = random.value / 65536 * Math.PI * 2;
+      const length = 10;
+      brightness.x = reflect(brightness.x + Math.cos(angle) * length, WIDTH);
+      brightness.y = reflect(brightness.y + Math.sin(angle) * length, HEIGHT);
+      brightness.value = 100 - brightness.y / HEIGHT * 100;
+      brightness.steps++;
+      brightness.history.push(brightness.value);
+      if (brightness.history.length > 700) brightness.history.shift();
+    }
+
+    function drawBrightness() {
+      const base = Math.round(brightness.value / 100 * 255);
+      const warm = Math.min(255, base + 22);
+      const cool = Math.max(0, base - 14);
+      const background = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
+      background.addColorStop(0, `rgb(${warm},${cool},${base})`);
+      background.addColorStop(1, `rgb(${base},${base},${warm})`);
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+      const darkText = base > 150;
+      ctx.save();
+      ctx.strokeStyle = darkText ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.08)";
+      for (let x = 0; x <= WIDTH; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, HEIGHT); ctx.stroke(); }
+      for (let y = 0; y <= HEIGHT; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WIDTH, y); ctx.stroke(); }
+
+      const graphX = 58, graphY = 118, graphW = WIDTH - 116, graphH = 260;
+      ctx.fillStyle = darkText ? "rgba(255,255,255,0.40)" : "rgba(24,15,52,0.56)";
+      ctx.fillRect(graphX, graphY, graphW, graphH);
+      ctx.strokeStyle = darkText ? "rgba(0,0,0,0.4)" : "rgba(255,255,255,0.38)";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(graphX, graphY, graphW, graphH);
+
+      for (let p = 0; p <= 100; p += 25) {
+        const y = graphY + graphH - p / 100 * graphH;
+        ctx.strokeStyle = darkText ? "rgba(0,0,0,0.11)" : "rgba(255,255,255,0.13)";
+        ctx.beginPath(); ctx.moveTo(graphX, y); ctx.lineTo(graphX + graphW, y); ctx.stroke();
+      }
+
+      if (brightness.history.length > 1) {
+        const line = ctx.createLinearGradient(graphX, 0, graphX + graphW, 0);
+        line.addColorStop(0, darkText ? "rgba(0,0,0,0.95)" : "rgba(255,255,255,0.96)");
+        line.addColorStop(1, darkText ? "rgba(50,50,50,0.95)" : "rgba(255,88,200,0.9)");
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        brightness.history.forEach((value, index) => {
+          const x = graphX + index / Math.max(1, brightness.history.length - 1) * graphW;
+          const y = graphY + graphH - value / 100 * graphH;
+          if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = darkText ? "rgba(0,0,0,0.92)" : "rgba(255,255,255,0.96)";
+      ctx.font = "700 82px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(`${brightness.value.toFixed(1)}%`, WIDTH / 2, 545);
+      ctx.font = "600 16px system-ui";
+      ctx.globalAlpha = 0.68;
+      ctx.fillText("ACTUELE LICHTSTERKTE", WIDTH / 2, 578);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function resetSpectrum() {
+      spectrum.cursor = 0;
+      spectrum.updates = 0;
+      spectrum.peak = 0;
+      spectrum.bars = Array.from({ length: 24 }, (_, i) => ({
+        value: 0.18 + (i % 6) * 0.04,
+        target: 0.24 + ((i * 17) % 40) / 100,
+        peak: 0.24
+      }));
+    }
+
+    function stepSpectrum() {
+      for (let i = 0; i < 6; i++) {
+        const entry = entropy.takeByte();
+        if (!entry) return handleNoEntropy();
+        const bar = spectrum.bars[spectrum.cursor % spectrum.bars.length];
+        bar.target = 0.12 + (entry.value / 255) * 0.82;
+        bar.peak = Math.max(bar.peak * 0.96, bar.target);
+        spectrum.cursor++;
+      }
+      spectrum.updates++;
+      spectrum.peak = Math.max(...spectrum.bars.map((bar) => bar.target));
+    }
+
+    function drawSpectrum() {
+      drawBackgroundGrid("#140f38", "#0a1438");
+      ctx.save();
+      const left = 78;
+      const width = WIDTH - 156;
+      const barGap = 12;
+      const barWidth = (width - barGap * (spectrum.bars.length - 1)) / spectrum.bars.length;
+      const bottom = HEIGHT - 110;
+      const usable = HEIGHT - 230;
+      const colors = ["#ff62ca", "#d54fff", "#8f5cff", "#4d74ff", "#42e7ff", "#47f3b0", "#ffb656"];
+
+      spectrum.bars.forEach((bar, index) => {
+        bar.value = mix(bar.value, bar.target, 0.18);
+        bar.peak = Math.max(bar.value, bar.peak * 0.985);
+        const x = left + index * (barWidth + barGap);
+        const h = usable * bar.value;
+        const peakY = bottom - usable * bar.peak;
+        const grad = ctx.createLinearGradient(0, bottom - h, 0, bottom);
+        grad.addColorStop(0, colors[index % colors.length]);
+        grad.addColorStop(1, "rgba(255,255,255,0.12)");
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        ctx.fillRect(x, bottom - usable, barWidth, usable);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        const radius = Math.min(barWidth / 2, 14);
+        ctx.moveTo(x, bottom);
+        ctx.lineTo(x, bottom - h + radius);
+        ctx.quadraticCurveTo(x, bottom - h, x + radius, bottom - h);
+        ctx.lineTo(x + barWidth - radius, bottom - h);
+        ctx.quadraticCurveTo(x + barWidth, bottom - h, x + barWidth, bottom - h + radius);
+        ctx.lineTo(x + barWidth, bottom);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.66)";
+        ctx.fillRect(x, peakY, barWidth, 2.5);
+      });
+
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.font = "700 68px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(`${Math.round(spectrum.peak * 100)}%`, WIDTH / 2, 150);
+      ctx.font = "600 15px system-ui";
+      ctx.globalAlpha = 0.7;
+      ctx.fillText("PIEKNIVEAU", WIDTH / 2, 178);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function resetMatrix() {
+      matrix.cells = Array.from({ length: matrix.cols * matrix.rows }, () => ({ energy: 0, hue: 200 }));
+      matrix.flashes = 0;
+      matrix.energy = 0;
+      matrix.hueShift = 0;
+    }
+
+    function splashCell(index, hue, intensity = 1) {
+      const cols = matrix.cols;
+      const rows = matrix.rows;
+      const cx = index % cols;
+      const cy = Math.floor(index / cols);
+      for (let y = Math.max(0, cy - 1); y <= Math.min(rows - 1, cy + 1); y++) {
+        for (let x = Math.max(0, cx - 1); x <= Math.min(cols - 1, cx + 1); x++) {
+          const target = y * cols + x;
+          const distance = Math.abs(x - cx) + Math.abs(y - cy);
+          const boost = distance === 0 ? intensity : intensity * (distance === 1 ? 0.55 : 0.25);
+          matrix.cells[target].energy = Math.max(matrix.cells[target].energy, boost);
+          matrix.cells[target].hue = hue;
+        }
+      }
+    }
+
+    function stepMatrix() {
+      const a = entropy.nextUint16();
+      const b = entropy.nextUint16();
+      if (!a || !b) return handleNoEntropy();
+      const index = a.value % matrix.cells.length;
+      const hue = 150 + (b.value % 180);
+      splashCell(index, hue, 1);
+      matrix.flashes++;
+      matrix.hueShift = hue;
+      matrix.energy = matrix.cells.reduce((sum, cell) => sum + cell.energy, 0) / matrix.cells.length;
+    }
+
+    function drawMatrix() {
+      drawBackgroundGrid("#130f34", "#0b1432");
+      ctx.save();
+      const padding = 92;
+      const gap = 10;
+      const cellW = (WIDTH - padding * 2 - gap * (matrix.cols - 1)) / matrix.cols;
+      const cellH = (HEIGHT - padding * 2 - gap * (matrix.rows - 1)) / matrix.rows;
+
+      matrix.energy = 0;
+      for (let row = 0; row < matrix.rows; row++) {
+        for (let col = 0; col < matrix.cols; col++) {
+          const index = row * matrix.cols + col;
+          const cell = matrix.cells[index];
+          cell.energy *= 0.955;
+          matrix.energy += cell.energy;
+          const x = padding + col * (cellW + gap);
+          const y = padding + row * (cellH + gap);
+          const alpha = 0.12 + Math.min(0.88, cell.energy * 0.95);
+          const hue = cell.hue || 200;
+          const grad = ctx.createLinearGradient(x, y, x + cellW, y + cellH);
+          grad.addColorStop(0, `hsla(${hue},92%,64%,${alpha})`);
+          grad.addColorStop(1, `hsla(${(hue + 45) % 360},88%,58%,${Math.max(0.14, alpha * 0.8)})`);
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          roundRect(ctx, x, y, cellW, cellH, 11, false, true);
+          ctx.fillStyle = grad;
+          roundRect(ctx, x, y, cellW, cellH, 11, true, false);
+        }
+      }
+      matrix.energy /= matrix.cells.length;
+
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.font = "700 64px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(`${Math.round(matrix.energy * 100)}%`, WIDTH / 2, 150);
+      ctx.font = "600 15px system-ui";
+      ctx.globalAlpha = 0.72;
+      ctx.fillText("GEMIDDELDE CELENERGIE", WIDTH / 2, 178);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function roundRect(context, x, y, w, h, r, fill = true, stroke = false) {
+      context.beginPath();
+      context.moveTo(x + r, y);
+      context.arcTo(x + w, y, x + w, y + h, r);
+      context.arcTo(x + w, y + h, x, y + h, r);
+      context.arcTo(x, y + h, x, y, r);
+      context.arcTo(x, y, x + w, y, r);
+      context.closePath();
+      if (fill) context.fill();
+      if (stroke) context.stroke();
+    }
+
+    function handleNoEntropy() {
+      entropy.ensureSupply(true);
+      if (entropy.settings.sourceMode === "strict") {
+        running = false;
+        updatePlayState();
+      }
+      return false;
+    }
+
+    function resetCurrent() {
+      running = false;
+      previousTime = 0;
+      stepAccumulator = 0;
+      spawnAccumulator = 0;
+      cancelAnimationFrame(animationFrame);
+      if (currentMode === "walk") resetWalk();
+      if (currentMode === "waterfall") buildWaterfall();
+      if (currentMode === "brightness") resetBrightness();
+      if (currentMode === "spectrum") resetSpectrum();
+      if (currentMode === "matrix") resetMatrix();
+      updatePlayState();
+      drawCurrent();
+      updateExperimentMetrics();
+      entropy.ensureSupply();
+    }
+
+    function updatePlayState() {
+      ui.playText.textContent = running ? "Pauzeer" : "Start";
+      ui.playIcon.textContent = running ? "Ⅱ" : "▶";
+      ui.liveBadge.hidden = !running;
+    }
+
+    function drawCurrent() {
+      if (currentMode === "walk") drawWalk();
+      else if (currentMode === "waterfall") drawWaterfall();
+      else if (currentMode === "brightness") drawBrightness();
+      else if (currentMode === "spectrum") drawSpectrum();
+      else if (currentMode === "matrix") drawMatrix();
+      else drawBackgroundGrid();
+    }
+
+    function updateExperimentMetrics() {
+      if (currentMode === "walk") {
+        ui.metricOneLabel.textContent = "Stappen";
+        ui.metricOneValue.textContent = walker.steps.toLocaleString("nl-NL");
+        ui.metricTwoLabel.textContent = "Afstand";
+        ui.metricTwoValue.textContent = `${Math.round(walker.distance).toLocaleString("nl-NL")} px`;
+      } else if (currentMode === "waterfall") {
+        ui.metricOneLabel.textContent = "Voltooide knikkers";
+        ui.metricOneValue.textContent = waterfall.completed.toLocaleString("nl-NL");
+        ui.metricTwoLabel.textContent = "Binaire keuzes";
+        ui.metricTwoValue.textContent = waterfall.decisions.toLocaleString("nl-NL");
+      } else if (currentMode === "brightness") {
+        ui.metricOneLabel.textContent = "Lichtsterkte";
+        ui.metricOneValue.textContent = `${brightness.value.toFixed(1)}%`;
+        ui.metricTwoLabel.textContent = "Stappen";
+        ui.metricTwoValue.textContent = brightness.steps.toLocaleString("nl-NL");
+      } else if (currentMode === "spectrum") {
+        ui.metricOneLabel.textContent = "Piek";
+        ui.metricOneValue.textContent = `${Math.round(spectrum.peak * 100)}%`;
+        ui.metricTwoLabel.textContent = "Updates";
+        ui.metricTwoValue.textContent = spectrum.updates.toLocaleString("nl-NL");
+      } else if (currentMode === "matrix") {
+        ui.metricOneLabel.textContent = "Flashes";
+        ui.metricOneValue.textContent = matrix.flashes.toLocaleString("nl-NL");
+        ui.metricTwoLabel.textContent = "Gem. energie";
+        ui.metricTwoValue.textContent = `${Math.round(matrix.energy * 100)}%`;
+      }
+    }
+
+    function animationLoop(timestamp) {
+      if (!running) return;
+      if (!previousTime) previousTime = timestamp;
+      const elapsed = Math.min(100, timestamp - previousTime);
+      previousTime = timestamp;
+      const speed = Number(entropy.settings.speed || 6);
+
+      if (currentMode === "waterfall") {
+        updateWaterfall(elapsed);
+      } else {
+        stepAccumulator += elapsed;
+        const interval = 1000 / speed;
+        while (stepAccumulator >= interval && running) {
+          if (currentMode === "walk") stepWalk();
+          else if (currentMode === "brightness") stepBrightness();
+          else if (currentMode === "spectrum") stepSpectrum();
+          else if (currentMode === "matrix") stepMatrix();
+          stepAccumulator -= interval;
+        }
+      }
+
+      drawCurrent();
+      updateExperimentMetrics();
+      if (running) animationFrame = requestAnimationFrame(animationLoop);
+    }
+
+    function start() {
+      if (running || !currentMode) return;
+      if (entropy.totalBytes === 0) {
+        entropy.ensureSupply(true);
+        if (entropy.settings.sourceMode === "strict") return;
+      }
+      running = true;
+      previousTime = 0;
+      updatePlayState();
+      animationFrame = requestAnimationFrame(animationLoop);
+    }
+
+    function pause() {
+      running = false;
+      cancelAnimationFrame(animationFrame);
+      updatePlayState();
+    }
+
+    function showMode(mode) {
+      currentMode = mode;
+      menuScreen.hidden = true;
+      experimentScreen.hidden = false;
+      ui.modeTitle.textContent = MODES[mode].title;
+      ui.modeDescription.textContent = MODES[mode].description;
+      resetCurrent();
+    }
+
+    function showMenu() {
+      pause();
+      currentMode = null;
+      experimentScreen.hidden = true;
+      menuScreen.hidden = false;
+    }
+
+    function openSettings() {
+      ui.sourceModeSelect.value = entropy.settings.sourceMode;
+      ui.apiKeyInput.value = entropy.settings.apiKey;
+      ui.settingsDialog.showModal();
+    }
+
+    async function saveSettings() {
+      entropy.clearRetry();
+      entropy.saveSettings({
+        sourceMode: ui.sourceModeSelect.value,
+        apiKey: ui.apiKeyInput.value.trim()
+      });
+      ui.settingsDialog.close();
+      if (entropy.settings.sourceMode === "local") {
+        entropy.queue = entropy.queue.filter((entry) => entry.source === "local");
+      } else if (entropy.settings.sourceMode === "strict") {
+        entropy.queue = entropy.queue.filter((entry) => entry.source.startsWith("quantum"));
+      }
+      await entropy.reconnect();
+    }
+
+    $$("[data-mode]").forEach((button) => button.addEventListener("click", () => showMode(button.dataset.mode)));
+    $("#menuButton").addEventListener("click", showMenu);
+    $("#resetButton").addEventListener("click", () => { resetCurrent(); start(); });
+    ui.playButton.addEventListener("click", () => running ? pause() : start());
+    $("#retryButton").addEventListener("click", () => entropy.reconnect());
+    $("#settingsButton").addEventListener("click", openSettings);
+    $("#experimentSettingsButton").addEventListener("click", openSettings);
+    $("#saveSettingsButton").addEventListener("click", saveSettings);
+
+    ui.speedRange.value = String(Math.min(MAX_SPEED, entropy.settings.speed || 6));
+    ui.speedValue.textContent = `${ui.speedRange.value} stappen/s`;
+    ui.speedRange.addEventListener("input", () => {
+      const speed = Number(ui.speedRange.value);
+      ui.speedValue.textContent = `${speed} stappen/s`;
+      entropy.saveSettings({ speed });
+    });
+
+    entropy.addEventListener("change", updateSourceInterface);
+    window.addEventListener("beforeunload", () => entropy.persistQuantumCache());
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) entropy.ensureSupply(); });
+
+    setInterval(() => {
+      updateSourceInterface();
+      if (!document.hidden) entropy.ensureSupply();
+    }, 1000);
+
+    function initialize() {
+      showMenu();
+      resetWalk();
+      buildWaterfall();
+      resetBrightness();
+      resetSpectrum();
+      resetMatrix();
+      drawBackgroundGrid();
+      updateSourceInterface();
+      entropy.ensureSupply(true);
+    }
+
+    initialize();
+  </script>
+</body>
+</html>
